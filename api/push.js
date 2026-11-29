@@ -1,3 +1,4 @@
+const { requireKey } = require('../lib/auth');
 // api/push.js — Envoi de notifications push via VAPID/web-push
 // Variables Vercel requises :
 //   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (ex: "mailto:elton.m.kazadi@gmail.com")
@@ -20,11 +21,12 @@ function ensureVapid() {
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-gaia-key, Authorization');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
+
+  if (!requireKey(req, res)) return;
 
   // GET : retourne la clé publique VAPID pour la souscription côté client
   if (req.method === 'GET') {

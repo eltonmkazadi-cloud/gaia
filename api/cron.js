@@ -1,3 +1,4 @@
+const { safeEqual } = require('../lib/auth');
 // api/cron.js — Worker périodique
 //
 // Fait deux choses :
@@ -191,8 +192,15 @@ module.exports = async function handler(req, res) {
   const headerAuth = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   const querySecret =
     new URL(req.url, 'http://x').searchParams.get('secret') || '';
-  const expected = process.env.CRON_SECRET || '';
-  if (expected && headerAuth !== expected && querySecret !== expected) {
+  const expected = (process.env.CRON_SECRET || '').trim();
+  const apiKey = (process.env.GAIA_API_KEY || '').trim();
+  // Fermé par défaut : sans secret configuré, personne ne peut déclencher le cron.
+  if (!expected && !apiKey) {
+    return res.status(503).json({ error: 'cron verrouillé : CRON_SECRET absent' });
+  }
+  const okCron = expected && (safeEqual(headerAuth, expected) || safeEqual(querySecret, expected));
+  const okKey = apiKey && (safeEqual(headerAuth, apiKey) || safeEqual(req.headers['x-gaia-key'], apiKey));
+  if (!okCron && !okKey) {
     return res.status(401).json({ error: 'unauthorized' });
   }
 

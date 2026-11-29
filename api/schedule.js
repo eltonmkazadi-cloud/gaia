@@ -1,3 +1,4 @@
+const { requireKey } = require('../lib/auth');
 // api/schedule.js — Gestion des notifications push planifiées
 //
 // POST  /api/schedule        → planifie une notif {subscription, payload, scheduledAt}
@@ -23,11 +24,12 @@ async function writeList(list) {
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-gaia-key, Authorization');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
+
+  if (!requireKey(req, res)) return;
 
   if (!configured()) {
     return res.status(500).json({

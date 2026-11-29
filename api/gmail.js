@@ -1,3 +1,4 @@
+const { requireKey } = require('../lib/auth');
 // api/gmail.js — Tri & réponses automatiques Gmail via OAuth2 refresh token
 // Variables Vercel requises :
 //   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GMAIL_REFRESH_TOKEN
@@ -147,11 +148,12 @@ function buildRfc822(to, subject, body, fromName = 'Elton') {
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-gaia-key, Authorization');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
+
+  if (!requireKey(req, res)) return;
 
   if (!process.env.GOOGLE_CLIENT_ID || !process.env.GMAIL_REFRESH_TOKEN) {
     return res.status(500).json({

@@ -1,3 +1,4 @@
+const { requireKey } = require('../lib/auth');
 // api/weather.js — Météo en temps réel via OpenWeatherMap (CommonJS)
 //
 // Usage : GET /api/weather?lat=48.85&lon=2.35
@@ -5,11 +6,12 @@
 //   (gratuit : https://home.openweathermap.org/users/sign_up — clé instant)
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=1800');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
+
+  if (!requireKey(req, res)) return;
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
   }

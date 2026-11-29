@@ -944,6 +944,22 @@ body::after{
 <div class="toast-w" id="tWrap"></div>
 
 <script>
+// Verrou GAIA : chaque appel /api/* porte la clé personnelle, gardée sur cet appareil uniquement.
+(function(){
+  const of=window.fetch.bind(window);let asking=null;
+  const get=()=>{try{return localStorage.getItem('gaia_api_key')||''}catch(e){return ''}};
+  const ask=()=>asking||(asking=new Promise(res=>{const v=(window.prompt('Clé GAIA (demandée une seule fois sur cet appareil) :')||'').trim();if(v){try{localStorage.setItem('gaia_api_key',v)}catch(e){}}asking=null;res(v)}));
+  window.fetch=async function(input,init){
+    const url=typeof input==='string'?input:(input&&input.url)||'';
+    if(!url.startsWith('/api/'))return of(input,init);
+    const mk=k=>Object.assign({},init,{headers:Object.assign({},(init&&init.headers)||{},{'x-gaia-key':k})});
+    let r=await of(input,mk(get()));
+    if(r.status===401){const v=await ask();if(v)r=await of(input,mk(v))}
+    return r;
+  };
+})();
+</script>
+<script>
 'use strict';
 
 // ════════════════════════════════════════

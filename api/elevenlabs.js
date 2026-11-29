@@ -1,3 +1,4 @@
+const { requireKey } = require('../lib/auth');
 // api/elevenlabs.js — Proxy ElevenLabs TTS (CommonJS pour Vercel)
 //
 // Endpoints :
@@ -63,11 +64,12 @@ async function resolveVoiceId(apiKey, name) {
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-gaia-key, Authorization');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
+
+  if (!requireKey(req, res)) return;
 
   if (!process.env.ELEVENLABS_API_KEY) {
     return res.status(500).json({
