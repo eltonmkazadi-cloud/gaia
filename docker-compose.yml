@@ -1,0 +1,15 @@
+# VPS : GAIA dans un conteneur, joignable uniquement depuis le VPS lui-même (127.0.0.1).
+# L'accès à distance passe par Tailscale (voir AUTO-HEBERGEMENT.md), jamais par un port ouvert.
+services:
+  gaia:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      GAIA_HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:3717:3717"
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
